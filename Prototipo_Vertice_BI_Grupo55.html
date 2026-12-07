@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vértice Banco Digital — Tablero de Retención de Clientes &amp; Gobierno de Datos</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+<style>
+:root {
+  --background: #f8fafc;
+  --content: #ffffff;
+  --card: #ffffff;
+  --sidebar: #f1f5f9;
+  --card-border: #e2e8f0;
+  --border: #cbd5e1;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --placeholder: #94a3b8;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #eff6ff;
+  --secondary-foreground: #1e293b;
+  --accent: #0284c7;
+  --link: #2563eb;
+  --success: #15803d;
+  --warning: #b45309;
+  --error: #b91c1c;
+  --chart-1: #2563eb;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #db2777;
+  --chart-6: #059669;
+}
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+</style></head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- HEADER + CERTIFICATION SEAL -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">
+              <svg class="w-3.5 h-3.5 text-[var(--success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Indicadores Certificados · Comité de Datos Vértice
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
+              Datos Agregados · Sin DNI · Ley 25.326 · BCRA Com. "A" 7724
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
+              Carga oficial: 2026-10-31 · Calidad dato cliente: <strong id="hdrQuality" class="ml-1 text-[var(--foreground)]">94,2%</strong>
+            </span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">
+            Vértice, banco digital — Tablero Ejecutivo de Retención de Clientes
+          </h1>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)]">
+            Integración certificada de Core Bancario, CRM, App/Web, Plataforma de Atención y Motor de Riesgo · Cartera: 1,26 M clientes
+          </p>
+        </div>
+
+        <!-- VIEW TABS -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button data-tab="retention" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors">
+            Tablero de Retención (Eje 1)
+          </button>
+          <button data-tab="governance" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors">
+            Glosario &amp; Gobierno (Eje 2)
+          </button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE FILTERS (EJE 1 - PUNTO 4) -->
+      <div id="filterBar" class="pt-3 border-t border-[var(--border)] flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[190px]">
+          <label for="fSegment" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Segmento de cliente</label>
+          <select id="fSegment" class="w-full text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 font-medium">
+            <option value="all">Todos los segmentos (Total Banco — 1,26 M)</option>
+            <option value="Emprendedor">Emprendedor (14% cartera · Alerta)</option>
+            <option value="Joven digital">Joven digital (28% cartera)</option>
+            <option value="Asalariado">Asalariado (42% cartera)</option>
+            <option value="Senior">Senior (16% cartera)</option>
+          </select>
+        </div>
+        <div class="flex-1 min-w-[190px]">
+          <label for="fPeriod" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Período de análisis</label>
+          <select id="fPeriod" class="w-full text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 font-medium">
+            <option value="12m">Nov 2025 – Oct 2026 (Serie completa 12m)</option>
+            <option value="abr_oct">Abr – Oct 2026 (Foco incremento)</option>
+            <option value="oct">Octubre 2026 (Último cierre mensual)</option>
+          </select>
+        </div>
+        <div class="flex-1 min-w-[180px]">
+          <label for="fRole" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Vista por rol (RLS conceptual)</label>
+          <select id="fRole" class="w-full text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 font-medium">
+            <option value="dir">Dirección / Gerencia de Clientes</option>
+            <option value="cx">Atención al Cliente (Foco SLA &amp; NPS)</option>
+          </select>
+        </div>
+        <button id="resetBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 cursor-pointer">
+          Restablecer filtros
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: RETENTION DASHBOARD ==================== -->
+    <main id="tab-retention" class="space-y-4">
+
+      <!-- BLOCK 1: 5 KEY INDICATORS (OCT 2026 VS ABR 2026) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Tasa de abandono mensual</span>
+            <span id="badgeChurn" class="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)]">—</span>
+          </div>
+          <div id="kpiChurn" class="text-2xl font-bold tabular-nums">—</div>
+          <div id="kpiChurnDelta" class="text-xs text-[var(--muted-foreground)]">—</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Bajas del mes (oct 2026)</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Core + CRM</span>
+          </div>
+          <div id="kpiExits" class="text-2xl font-bold tabular-nums">—</div>
+          <div id="kpiExitsDelta" class="text-xs text-[var(--muted-foreground)]">—</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Altas netas del mes</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Altas − Bajas</span>
+          </div>
+          <div id="kpiNetAdds" class="text-2xl font-bold tabular-nums">—</div>
+          <div id="kpiNetAddsDelta" class="text-xs text-[var(--muted-foreground)]">—</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Reclamos resueltos ≤ 48 h</span>
+            <span id="badgeSla" class="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)]">—</span>
+          </div>
+          <div id="kpiSla" class="text-2xl font-bold tabular-nums">—</div>
+          <div id="kpiSlaDelta" class="text-xs text-[var(--muted-foreground)]">—</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">NPS post-atención</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Encuesta CX</span>
+          </div>
+          <div id="kpiNps" class="text-2xl font-bold tabular-nums">—</div>
+          <div id="kpiNpsDelta" class="text-xs text-[var(--muted-foreground)]">—</div>
+        </div>
+      </section>
+
+      <!-- BLOCK 2: EVOLUTION CHART (NOV 25 - OCT 26 BY SEGMENT) -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-2.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Evolución: Tasa de abandono mensual por segmento (nov 2025 – oct 2026)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              El abandono de Emprendedores se duplicó con creces desde mayo (2,2% en abr → 5,1% en oct), mientras los demás segmentos variaron menos de medio punto.
+            </p>
+          </div>
+          <div id="legendWrap" class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3 h-1 rounded-full inline-block" style="background: var(--primary)"></span> Emprendedor</span>
+            <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-1 rounded-full inline-block" style="background: var(--chart-2)"></span> Joven digital</span>
+            <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-1 rounded-full inline-block" style="background: var(--chart-3)"></span> Senior</span>
+            <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-1 rounded-full inline-block" style="background: var(--chart-4)"></span> Asalariado</span>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <svg id="evolutionChart" class="w-full min-w-[640px] h-64"></svg>
+        </div>
+      </section>
+
+      <!-- BLOCK 3 & 4: COMPOSITION (SHARE OF PORTFOLIO VS EXITS) + PROBABLE CAUSE (CLAIM STATUS) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- COMPOSITION -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Composición: Peso en cartera vs. Aporte a las bajas (oct 2026)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Clic en un segmento para filtrar todo el tablero. Emprendedores es 14% de la cartera pero explica 30% de las bajas.
+              </p>
+            </div>
+          </div>
+          <div id="compositionList" class="space-y-3 pt-1"></div>
+        </div>
+
+        <!-- PROBABLE CAUSE: CHURN BY CLAIM STATUS -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Causa probable: Tasa de abandono según estado del reclamo</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Un reclamo sin resolver multiplica por cuatro la probabilidad de abandono frente a un cliente sin reclamos (8,4% vs. 2,1%).
+            </p>
+          </div>
+          <div id="claimCauseList" class="space-y-3 pt-1"></div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Hallazgo en Emprendedores:</strong> SLA ≤ 48 h cayó del <strong>77%</strong> (abr) al <strong>47%</strong> (oct) y el NPS bajó de <strong>20 a 1 pt</strong>.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 5: STORYTELLING, DATA QUALITY SEAL & ACTION SIMULATOR -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- STORYTELLING + SIMULATOR -->
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Relato con datos y simulación de impacto (Mesa prioritaria Emprendedores)</h2>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold text-[var(--primary)]">Recomendación Dirección</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Al unificar la definición de abandono (cuenta cerrada o 90 días sin transacciones) y cruzar Core con Atención, se identifica que la suba del abandono total (1,76% → 2,39%) proviene de la caída de atención al segmento Emprendedor. Destinar presupuesto a una <strong>mesa prioritaria con meta de 80% de reclamos resueltos en 48 h</strong> permite revertir la fuga.
+          </p>
+          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="simTargetChurn" class="text-xs font-semibold">
+                Simulador: Tasa de abandono objetivo en Emprendedores (actual 5,1% → meta recomendada 2,5%)
+              </label>
+              <span id="simTargetLabel" class="font-mono text-xs font-bold text-[var(--primary)]">2,5%</span>
+            </div>
+            <input id="simTargetChurn" type="range" min="2.0" max="4.8" step="0.1" value="2.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-center">
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Clientes retenidos / mes</div>
+                <div id="simRetained" class="text-base font-bold tabular-nums text-[var(--success)]">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Nueva tasa global banco</div>
+                <div id="simBankChurn" class="text-base font-bold tabular-nums">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Meta Comité (6 meses)</div>
+                <div class="text-base font-bold tabular-nums text-[var(--primary)]">&lt; 2,0% global</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DATA QUALITY & CERTIFICATION CARD -->
+        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Sello de Calidad del Dato</h2>
+            <span class="text-xs px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--success)]">Certificado</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span>Índice de calidad dato cliente</span>
+                <span class="font-mono font-bold">94,2% (Meta: 98%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:94.2%; background: var(--primary)"></div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+              <div class="font-semibold">Definición única vigente</div>
+              <p class="text-[var(--muted-foreground)]">Reemplaza la brecha Marketing (1,1%) vs. Riesgos (2,4%) por un único <strong>2,39%</strong> oficial aprobado por el Comité.</p>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+              <div class="font-semibold">Privacidad y Secreto Bancario</div>
+              <p class="text-[var(--muted-foreground)]">Vista agregada por segmento sin DNI ni saldos individuales (Ley 25.326 · Art. 39 Ley 21.526).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: GLOSSARY & GOVERNANCE ==================== -->
+    <section id="tab-governance" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold">Glosario Oficial de Indicadores (Aprobado por el Comité de Datos)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Cada indicador tiene una única fórmula, fuente oficial y Data Owner responsable, conectando el Eje 1 (BI) con el Eje 2 (Gobierno).
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-semibold">Indicador</th>
+                <th class="py-2 px-3 font-semibold">Definición Única Oficial</th>
+                <th class="py-2 px-3 font-semibold">Fuente Oficial</th>
+                <th class="py-2 px-3 font-semibold">Dueño (Owner)</th>
+                <th class="py-2 pl-3 font-semibold">Frecuencia</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Tasa de abandono mensual</td>
+                <td class="py-2 px-3">Bajas del mes / clientes activos al inicio. Baja = cuenta cerrada o 90 días sin transacciones iniciadas por el cliente.</td>
+                <td class="py-2 px-3 font-mono">Core bancario</td>
+                <td class="py-2 px-3">Gerencia de Clientes</td>
+                <td class="py-2 pl-3">Mensual</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Bajas por segmento</td>
+                <td class="py-2 px-3">Cantidad de bajas y participación (%) de cada segmento en el total.</td>
+                <td class="py-2 px-3 font-mono">Core + CRM</td>
+                <td class="py-2 px-3">Gerencia de Clientes</td>
+                <td class="py-2 pl-3">Mensual</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Reclamos resueltos en 48 h</td>
+                <td class="py-2 px-3">Reclamos cerrados en 48 h o menos / reclamos recibidos.</td>
+                <td class="py-2 px-3 font-mono">Plataforma atención</td>
+                <td class="py-2 px-3">Atención al cliente</td>
+                <td class="py-2 pl-3">Semanal</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Abandono según reclamo</td>
+                <td class="py-2 px-3">Tasa de abandono sin reclamo, resuelto ≤ 48 h, &gt; 48 h o sin resolver.</td>
+                <td class="py-2 px-3 font-mono">Core + Atención</td>
+                <td class="py-2 px-3">Gerencia de Clientes</td>
+                <td class="py-2 pl-3">Mensual</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Índice calidad dato cliente</td>
+                <td class="py-2 px-3">% de registros con ID único, sin duplicados y campos obligatorios completos (Meta 6m: 98%).</td>
+                <td class="py-2 px-3 font-mono">CRM + Core</td>
+                <td class="py-2 px-3">Oficina de Datos</td>
+                <td class="py-2 pl-3">Mensual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-2.5 text-xs">
+          <h2 class="text-sm font-bold">Resolución de Brecha Histórica (Antes vs. Después)</h2>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <strong>Antes (Sin Gobierno):</strong> Marketing reportaba <strong>1,1%</strong> (solo cierre formal) y Riesgos <strong>2,4%</strong> (inactividad 90d) en el mismo comité, impidiendo decidir el presupuesto.
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)]">
+            <strong>Después (Con Glosario Único):</strong> Definición combinada oficial de <strong>2,39%</strong> en Core + CRM, habilitando acción inmediata sobre Emprendedores.
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-2.5 text-xs">
+          <h2 class="text-sm font-bold">Controles Activos de Normativa y Ética de IA</h2>
+          <ul class="space-y-2 text-[var(--muted-foreground)]">
+            <li>• <strong>Secreto bancario (Art. 39 Ley 21.526) &amp; BCRA "A" 7724:</strong> Prohibida la descarga de bases con DNI o saldos a planillas locales; acceso por rol con MFA.</li>
+            <li>• <strong>Modelo predictivo de churn:</strong> Excluye variables sensibles, audita sesgos por segmento y se usa únicamente para ofrecer beneficios o atención (nunca para restringir productos).</li>
+            <li>• <strong>Asistente IA generativa:</strong> Anonimización previa, prohibición contractual de reuso por el proveedor, aviso al cliente y derivación humana obligatoria.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ==================== EXACT DATA MATCHING ORIANA'S VERTICE CASE ====================
+    const MONTHS = [
+      { id: '2025-11', label: 'nov 25' },
+      { id: '2025-12', label: 'dic 25' },
+      { id: '2026-01', label: 'ene 26' },
+      { id: '2026-02', label: 'feb 26' },
+      { id: '2026-03', label: 'mar 26' },
+      { id: '2026-04', label: 'abr 26' },
+      { id: '2026-05', label: 'may 26' },
+      { id: '2026-06', label: 'jun 26' },
+      { id: '2026-07', label: 'jul 26' },
+      { id: '2026-08', label: 'ago 26' },
+      { id: '2026-09', label: 'sep 26' },
+      { id: '2026-10', label: 'oct 26' }
+    ];
+
+    // Exact monthly churn curves matching Image 1 + narrative (Apr 2026: 1.76% total, 2.2% Emprendedor = 4,206; Oct 2026: 2.39% total, 5.1% Emprendedor = 9,116)
+    const SEGMENTS = {
+      'Emprendedor': {
+        share: 0.1419, // ~178,745 clients in Oct 2026 -> 5.1% = 9,116 exits (matches text!)
+        octClients: 178745,
+        aprClients: 191182, // 4,206 / 0.022
+        octExits: 9116,
+        aprExits: 4206,
+        octAdds: 10850,
+        aprAdds: 9600,
+        slaApr: 77.0,
+        slaOct: 47.0,
+        npsApr: 20,
+        npsOct: 1,
+        color: 'var(--primary)',
+        series: [2.18, 2.10, 2.08, 2.29, 2.17, 2.20, 2.75, 3.05, 3.68, 4.12, 4.61, 5.10],
+        claims: { none: 2.1, le48: 2.6, gt48: 6.4, open: 10.2 }
+      },
+      'Joven digital': {
+        share: 0.28,
+        octClients: 352800,
+        aprClients: 344000,
+        octExits: 7762,
+        aprExits: 6192,
+        octAdds: 12900,
+        aprAdds: 12100,
+        slaApr: 81.0,
+        slaOct: 76.5,
+        npsApr: 34,
+        npsOct: 31,
+        color: 'var(--chart-2)',
+        series: [1.85, 1.88, 1.80, 1.90, 2.01, 1.80, 1.98, 1.94, 2.04, 2.12, 2.26, 2.20],
+        claims: { none: 2.1, le48: 2.4, gt48: 4.9, open: 7.9 }
+      },
+      'Senior': {
+        share: 0.16,
+        octClients: 201600,
+        aprClients: 198000,
+        octExits: 4234,
+        aprExits: 3564,
+        octAdds: 5400,
+        aprAdds: 5200,
+        slaApr: 82.0,
+        slaOct: 78.0,
+        npsApr: 38,
+        npsOct: 35,
+        color: 'var(--chart-3)',
+        series: [1.70, 1.79, 1.74, 1.84, 1.70, 1.80, 1.97, 1.86, 1.92, 2.08, 2.14, 2.10],
+        claims: { none: 2.0, le48: 2.3, gt48: 4.6, open: 7.4 }
+      },
+      'Asalariado': {
+        share: 0.4181,
+        octClients: 526855,
+        aprClients: 518000,
+        octExits: 9002, // adjusted so sum = 30,114 (2.39% of 1,260,000)
+        aprExits: 8058, // sum = 22,020 (~1.76% of 1,251,182)
+        octAdds: 13350,
+        aprAdds: 14100,
+        slaApr: 80.5,
+        slaOct: 77.2,
+        npsApr: 32,
+        npsOct: 29,
+        color: 'var(--chart-4)',
+        series: [1.69, 1.59, 1.50, 1.55, 1.53, 1.55, 1.65, 1.65, 1.62, 1.67, 1.88, 1.70],
+        claims: { none: 2.1, le48: 2.4, gt48: 4.8, open: 7.8 }
+      }
+    };
+
+    const BANK_TOTAL = {
+      octClients: 1260000,
+      aprClients: 1251182,
+      octChurn: 2.39,
+      aprChurn: 1.76,
+      octExits: 30114,
+      aprExits: 22020,
+      octAdds: 42500,
+      aprAdds: 41000,
+      slaApr: 80.2,
+      slaOct: 68.4,
+      npsApr: 31,
+      npsOct: 24,
+      claims: { none: 2.1, le48: 2.5, gt48: 5.2, open: 8.4 }
+    };
+
+    const state = {
+      tab: 'retention',
+      segment: 'all',
+      period: '12m',
+      role: 'dir',
+      simTarget: 2.5
+    };
+
+    const $ = id => document.getElementById(id);
+    const fmtInt = n => new Intl.NumberFormat('es-AR').format(Math.round(n));
+    const fmtPct = v => v.toFixed(2).replace('.', ',') + '%';
+    const fmtPct1 = v => v.toFixed(1).replace('.', ',') + '%';
+
+    function renderAll() {
+      const segKey = state.segment;
+      const isAll = segKey === 'all';
+      const data = isAll ? BANK_TOTAL : SEGMENTS[segKey];
+
+      const octChurn = isAll ? data.octChurn : data.series[11];
+      const aprChurn = isAll ? data.aprChurn : data.series[5];
+      const deltaChurn = octChurn - aprChurn;
+
+      // KPI 1: Churn rate
+      $('kpiChurn').textContent = fmtPct(octChurn);
+      $('kpiChurnDelta').textContent = `${deltaChurn >= 0 ? '+' : ''}${deltaChurn.toFixed(2).replace('.', ',')} pp vs. abr 2026 (${fmtPct(aprChurn)})`;
+      const bChurn = $('badgeChurn');
+      if (octChurn > 3.0) {
+        bChurn.textContent = 'Crítico';
+        bChurn.style.color = 'var(--error)';
+      } else if (octChurn > 2.0) {
+        bChurn.textContent = 'Alerta';
+        bChurn.style.color = 'var(--warning)';
+      } else {
+        bChurn.textContent = 'Estable';
+        bChurn.style.color = 'var(--success)';
+      }
+
+      // KPI 2: Exits
+      $('kpiExits').textContent = fmtInt(data.octExits);
+      const exitDiffPct = ((data.octExits - data.aprExits) / data.aprExits) * 100;
+      $('kpiExitsDelta').textContent = `${exitDiffPct >= 0 ? '+' : ''}${exitDiffPct.toFixed(0)}% vs. abr (${fmtInt(data.aprExits)})`;
+
+      // KPI 3: Net Adds
+      const octNet = data.octAdds - data.octExits;
+      const aprNet = data.aprAdds - data.aprExits;
+      if (state.role === 'cx') {
+        $('kpiNetAdds').textContent = 'Vista CX';
+        $('kpiNetAddsDelta').textContent = 'Oculto por foco operativo SLA';
+      } else {
+        $('kpiNetAdds').textContent = (octNet >= 0 ? '+' : '') + fmtInt(octNet);
+        $('kpiNetAddsDelta').textContent = `vs. ${(aprNet >= 0 ? '+' : '') + fmtInt(aprNet)} en abr 2026`;
+      }
+
+      // KPI 4: SLA 48h
+      $('kpiSla').textContent = fmtPct1(data.slaOct);
+      const slaDiff = data.slaOct - data.slaApr;
+      $('kpiSlaDelta').textContent = `${slaDiff.toFixed(1).replace('.', ',')} pp vs. abr (${fmtPct1(data.slaApr)}) · Meta 80%`;
+      const bSla = $('badgeSla');
+      bSla.textContent = data.slaOct < 60 ? 'Bajo meta' : 'Seguimiento';
+      bSla.style.color = data.slaOct < 60 ? 'var(--error)' : 'var(--warning)';
+
+      // KPI 5: NPS
+      $('kpiNps').textContent = data.npsOct + (Math.abs(data.npsOct) === 1 ? ' pt' : ' pts');
+      const npsDiff = data.npsOct - data.npsApr;
+      $('kpiNpsDelta').textContent = `${npsDiff >= 0 ? '+' : ''}${npsDiff} pts vs. abr (${data.npsApr} pts)`;
+
+      renderEvolutionChart();
+      renderCompositionList();
+      renderClaimCauses(data.claims);
+      renderSimulator();
+    }
+
+    function renderEvolutionChart() {
+      const svg = $('evolutionChart');
+      const W = 820, H = 250;
+      const pad = { top: 22, right: 135, bottom: 30, left: 46 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      let startIdx = 0;
+      if (state.period === 'abr_oct') startIdx = 5;
+      if (state.period === 'oct') startIdx = 9; // show last 4m context when oct is selected
+      const visibleMonths = MONTHS.slice(startIdx);
+
+      let html = '';
+      // Grid lines 0% to 6%
+      [0, 1, 2, 3, 4, 5, 6].forEach(pct => {
+        const y = pad.top + ch - (pct / 6) * ch;
+        html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="${pct === 0 ? '' : '3 3'}" />`;
+        html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)">${pct}%</text>`;
+      });
+
+      const stepX = visibleMonths.length > 1 ? cw / (visibleMonths.length - 1) : cw;
+
+      // Vertical marker at May 2026 ("Comienza la suba")
+      const mayRelIdx = visibleMonths.findIndex(m => m.id === '2026-05');
+      if (mayRelIdx >= 0) {
+        const mx = pad.left + mayRelIdx * stepX;
+        html += `<line x1="${mx}" y1="${pad.top}" x2="${mx}" y2="${pad.top + ch}" stroke="var(--muted-foreground)" stroke-dasharray="4 4" opacity="0.7" />`;
+        html += `<text x="${mx + 6}" y="${pad.top + 11}" font-size="11.5" font-weight="600" fill="var(--muted-foreground)">Comienza la suba (may 26)</text>`;
+      }
+
+      // X axis labels
+      visibleMonths.forEach((m, i) => {
+        const x = pad.left + i * stepX;
+        html += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">${m.label}</text>`;
+      });
+
+      // Lines
+      const order = ['Asalariado', 'Senior', 'Joven digital', 'Emprendedor'];
+      order.forEach(name => {
+        const seg = SEGMENTS[name];
+        const isHighlighted = state.segment === 'all' ? name === 'Emprendedor' : state.segment === name;
+        const opacity = state.segment === 'all' ? (name === 'Emprendedor' ? 1 : 0.65) : (isHighlighted ? 1 : 0.2);
+        const strokeW = isHighlighted ? 3.2 : 1.8;
+
+        const pts = visibleMonths.map((m, i) => {
+          const origIdx = MONTHS.findIndex(om => om.id === m.id);
+          const val = seg.series[origIdx];
+          const x = pad.left + i * stepX;
+          const y = pad.top + ch - (val / 6) * ch;
+          return { x, y, val };
+        });
+
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        html += `<path d="${d}" fill="none" stroke="${seg.color}" stroke-width="${strokeW}" opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        pts.forEach((p, i) => {
+          if (isHighlighted || i === pts.length - 1) {
+            html += `<circle cx="${p.x}" cy="${p.y}" r="${isHighlighted ? 4 : 3}" fill="${seg.color}" opacity="${opacity}" />`;
+          }
+        });
+
+        // End label (clean vertical separation for close series)
+        const last = pts[pts.length - 1];
+        let ly = last.y + 4;
+        if (name === 'Joven digital') ly -= 10;
+        if (name === 'Senior') ly += 2;
+        if (name === 'Asalariado') ly += 10;
+        html += `<text x="${last.x + 8}" y="${ly}" font-size="11.5" font-weight="${isHighlighted ? '700' : '500'}" fill="${isHighlighted ? seg.color : 'var(--muted-foreground)'}" opacity="${state.segment === 'all' || isHighlighted ? 1 : 0.35}">${name} ${last.val.toFixed(1).replace('.', ',')}%</text>`;
+      });
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = html;
+    }
+
+    function renderCompositionList() {
+      const container = $('compositionList');
+      const totalExits = BANK_TOTAL.octExits;
+      const items = Object.keys(SEGMENTS).map(name => {
+        const s = SEGMENTS[name];
+        const portPct = (s.octClients / BANK_TOTAL.octClients) * 100;
+        const exitPct = (s.octExits / totalExits) * 100;
+        return { name, portPct, exitPct, exits: s.octExits, color: s.color };
+      });
+
+      container.innerHTML = items.map(it => {
+        const active = state.segment === it.name;
+        const dimmed = state.segment !== 'all' && !active;
+        const isAlert = it.name === 'Emprendedor';
+        return `
+          <button data-seg="${it.name}" class="seg-comp-btn w-full text-left p-2.5 rounded-lg border cursor-pointer transition-all ${active ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)]'}" style="opacity: ${dimmed ? 0.45 : 1}">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-bold flex items-center gap-1.5">
+                ${it.name}
+                ${isAlert ? '<span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">Desproporción 2,1x</span>' : ''}
+              </span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">
+                Cartera: <strong class="text-[var(--foreground)]">${it.portPct.toFixed(0)}%</strong> · Bajas: <strong style="color:${isAlert ? 'var(--error)' : 'var(--foreground)'}">${it.exitPct.toFixed(0)}%</strong> (${fmtInt(it.exits)})
+              </span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="w-14 text-[var(--muted-foreground)]">Cartera</span>
+                <div class="flex-1 h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${it.portPct * 2}%; background: var(--muted-foreground); opacity:0.55"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="w-14 text-[var(--muted-foreground)]">Bajas</span>
+                <div class="flex-1 h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${it.exitPct * 2}%; background: ${isAlert ? 'var(--error)' : it.color}"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.seg-comp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seg = btn.getAttribute('data-seg');
+          state.segment = state.segment === seg ? 'all' : seg;
+          $('fSegment').value = state.segment;
+          renderAll();
+        });
+      });
+    }
+
+    function renderClaimCauses(claims) {
+      const rows = [
+        { label: 'Sin reclamos en el período', val: claims.none, color: 'var(--success)', note: 'Línea base' },
+        { label: 'Reclamo resuelto en ≤ 48 h', val: claims.le48, color: 'var(--chart-2)', note: 'SLA objetivo' },
+        { label: 'Reclamo resuelto después de 48 h', val: claims.gt48, color: 'var(--warning)', note: '2,5x vs base' },
+        { label: 'Reclamo sin resolver', val: claims.open, color: 'var(--error)', note: '4x vs base' }
+      ];
+
+      $('claimCauseList').innerHTML = rows.map(r => `
+        <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-medium">${r.label}</span>
+            <span class="font-mono font-bold tabular-nums" style="color: ${r.color}">${r.val.toFixed(1).replace('.', ',')}% <span class="font-normal text-[var(--muted-foreground)]">(${r.note})</span></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width: ${(r.val / 10.5) * 100}%; background: ${r.color}"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSimulator() {
+      const target = state.simTarget;
+      $('simTargetLabel').textContent = target.toFixed(1).replace('.', ',') + '%';
+      const emp = SEGMENTS['Emprendedor'];
+      const newEmpExits = Math.round(emp.octClients * (target / 100));
+      const retained = Math.max(0, emp.octExits - newEmpExits);
+      const newBankExits = BANK_TOTAL.octExits - retained;
+      const newBankRate = (newBankExits / BANK_TOTAL.octClients) * 100;
+
+      $('simRetained').textContent = '+' + fmtInt(retained) + ' clientes';
+      $('simBankChurn').textContent = newBankRate.toFixed(2).replace('.', ',') + '%';
+    }
+
+    function updateTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === state.tab;
+        btn.style.background = active ? 'var(--primary)' : 'var(--background)';
+        btn.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        btn.style.border = '1px solid var(--border)';
+      });
+      $('tab-retention').classList.toggle('hidden', state.tab !== 'retention');
+      $('tab-governance').classList.toggle('hidden', state.tab !== 'governance');
+      $('filterBar').classList.toggle('hidden', state.tab !== 'retention');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.getAttribute('data-tab');
+        updateTabs();
+        renderAll();
+      });
+    });
+
+    $('fSegment').addEventListener('change', e => { state.segment = e.target.value; renderAll(); });
+    $('fPeriod').addEventListener('change', e => { state.period = e.target.value; renderAll(); });
+    $('fRole').addEventListener('change', e => { state.role = e.target.value; renderAll(); });
+    $('simTargetChurn').addEventListener('input', e => { state.simTarget = Number(e.target.value); renderSimulator(); });
+    $('resetBtn').addEventListener('click', () => {
+      state.segment = 'all';
+      state.period = '12m';
+      state.role = 'dir';
+      state.simTarget = 2.5;
+      $('fSegment').value = 'all';
+      $('fPeriod').value = '12m';
+      $('fRole').value = 'dir';
+      $('simTargetChurn').value = 2.5;
+      renderAll();
+    });
+
+    window.addEventListener('themechange', renderAll);
+    updateTabs();
+    renderAll();
+  </script>
+</body>
+</html>
